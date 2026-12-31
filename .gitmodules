@@ -65,3 +65,7 @@
 	path = TandemKit
 	url = https://github.com/jwoglom/TandemKit.git
 	branch = dev
+[submodule "EquilKit"]
+	path = EquilKit
+	url = https://github.com/bluexiaobaicool/EquilKit-For-Trio-Interesting-project-.git
+	branch = master

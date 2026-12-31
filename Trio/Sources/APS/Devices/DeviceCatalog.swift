@@ -3,6 +3,7 @@
 import AccuChekKit
 import DanaKit
 import EversenseKit
+import EquilKit
 import Foundation
 import G6SensorKit
 import G6SensorKitUI
@@ -45,6 +46,7 @@ enum DeviceManufacturer: CaseIterable {
     case insulet
     case medtronic
     case medtrum
+    case microtech
     case roche
     case senseonics
     case sooil
@@ -61,10 +63,11 @@ enum DeviceManufacturer: CaseIterable {
         case .insulet: return "Insulet"
         case .medtronic: return "Medtronic"
         case .medtrum: return "Medtrum"
+        case .microtech: return "MicroTech"
         case .roche: return "Roche"
         case .senseonics: return "Senseonics"
         case .sooil: return "SOOIL"
-        case .syai: return "Syai"
+        case .syai: return "欧态"
         case .tandem: return "Tandem"
         case .otherSources: return String(localized: "Other Sources", comment: "Device picker section for data relays")
         case .simulator: return String(localized: "Simulator", comment: "Device picker section for simulated devices")
@@ -399,7 +402,7 @@ extension DeviceCatalog {
         CGMCatalogEntry(
             .managed(SyaiCGMManager.self, id: "SyaiCGMManager"),
             manufacturer: .syai,
-            name: "Syai Ultra",
+            name: "欧态 M8",
             icon: .uiBundle(identifier: "org.loopkit.SyaiKitUI", asset: "sensor")
         ),
 
@@ -467,6 +470,14 @@ extension DeviceCatalog {
             reportsRewindEvents: true
         ),
         PumpCatalogEntry(
+            EquilPumpManager.self,
+            id: EquilPumpManager.pluginIdentifier,
+            manufacturer: .microtech,
+            name: "Equil Patch",
+            supportedModels: ["5.3", "5.4"],
+            basalCapability: BasalRateCapability(supportedRates: EquilPumpManager.onboardingSupportedBasalRates),
+            reportsRewindEvents: false
+        ),        PumpCatalogEntry(
             MockPumpManager.self,
             id: "MockPumpManager",
             manufacturer: .simulator,
