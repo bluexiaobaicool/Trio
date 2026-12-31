@@ -32,6 +32,10 @@ plugin.resources_build_phase.files.each do |bf|
   kit.resources_build_phase.add_file_reference(ref, true)
 end
 
+compat = sub.main_group.files.find { |f| f.path.to_s.include?('EquilCompat.swift') }
+compat ||= sub.main_group.new_file('Common/EquilCompat.swift')
+kit.source_build_phase.add_file_reference(compat, true)
+
 %w[LoopKit.framework LoopKitUI.framework].each do |fw|
   fref = sub.frameworks_group.files.find { |f| f.path == fw }
   fref ||= sub.frameworks_group.new_file(fw, :built_products)
