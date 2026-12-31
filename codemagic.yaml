@@ -10,6 +10,9 @@ workflows:
       - name: Submodules
         script: |
           git submodule update --init --recursive
+      - name: Patch EquilKit
+        script: |
+          python3 patch_equil.py
       - name: Wire EquilKit
         script: |
           gem list xcodeproj -i >/dev/null 2>&1 || gem install xcodeproj --no-document
