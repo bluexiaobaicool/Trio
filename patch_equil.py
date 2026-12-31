@@ -38,6 +38,7 @@ for path in root.rglob("*.swift"):
     text = original.replace(".internationalUnit()", ".internationalUnit")
     text = text.replace(".hour()", ".hour")
     text = text.replace("HKQuantity(", "LoopQuantity(")
+    text = re.sub(r"DeviceStatusHighlight(?!State)", "PumpStatusHighlight", text)
     text = patch_lines(text)
     if text != original:
         path.write_text(text)
