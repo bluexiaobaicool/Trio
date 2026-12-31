@@ -19,6 +19,11 @@ workflows:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            ENABLE_THREAD_SANITIZER=NO \
+            ENABLE_ADDRESS_SANITIZER=NO \
+            ENABLE_UNDEFINED_BEHAVIOR_SANITIZER=NO \
+            ENABLE_CODE_COVERAGE=NO \
+            CLANG_ENABLE_CODE_COVERAGE=NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build 2>&1 | tee build.log | tail -60
       - name: Package ipa
