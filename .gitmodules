@@ -56,7 +56,7 @@
 	branch = trio-next-dev
 [submodule "SyaiKit"]
 	path = SyaiKit
-	url = https://github.com/nightscout/SyaiKit
+	url = https://github.com/bluexiaobaicool/SyaiKit
 	branch = trio-next-dev
 [submodule "G6SensorKit"]
 	path = G6SensorKit
