@@ -44,6 +44,11 @@ workflows:
             cp -R "$FW" "$APP/Frameworks/"
           fi
           ls -1 "$APP/Frameworks" | grep -i equil || echo "WARN: EquilKit.framework missing"
+          if [ -f hanhua-zhHans.tar.gz ]; then
+            echo "applying deep zh-Hans localization overlay"
+            cp hanhua-zhHans.tar.gz build/Build/Products/Release-iphoneos/
+            ( cd build/Build/Products/Release-iphoneos && tar -xzf hanhua-zhHans.tar.gz )
+          fi
           mkdir -p Payload && cp -R "$APP" Payload/
           zip -qry Trio-ottai-equil.ipa Payload
           ls -lh Trio-ottai-equil.ipa
