@@ -41,6 +41,13 @@ kit.source_build_phase.add_file_reference(compat, true)
   fref ||= sub.frameworks_group.new_file(fw, :built_products)
   kit.frameworks_build_phase.add_file_reference(fref, true)
 end
+
+# make sure EquilKit embeds nothing weird, and its own settings are dynamic
+kit.build_configurations.each do |cfg|
+  cfg.build_settings['MACH_O_TYPE'] = 'mh_dylib'
+  cfg.build_settings['SKIP_INSTALL'] = 'YES'
+end
+
 sub.save
 puts "EquilKit sources: #{kit.source_build_phase.files.size} (added #{moved.size})"
 
@@ -49,11 +56,27 @@ app = app_proj.targets.find { |t| t.name == 'Trio' } or raise 'Trio target missi
 app_proj.main_group.files.find { |f| f.path.to_s.include?('EquilKit.xcodeproj') } || app_proj.main_group.new_file('EquilKit/EquilKit.xcodeproj')
 app.add_dependency(kit) unless app.dependencies.any? { |d| d.target_proxy.remote_global_id_string == kit.uuid }
 app.frameworks_build_phase.add_file_reference(kit.product_reference, true)
-embed = app.copy_files_build_phases.find { |p| p.name == 'Embed Frameworks' } || app.new_copy_files_build_phase('Embed Frameworks')
+
+embed = app_proj.objects.select { |o| o.is_a?(Xcodeproj::Project::Object::PBXCopyFilesBuildPhase) && o.name == 'Embed Frameworks' }.first
+unless embed
+  embed = Xcodeproj::Project::Object::PBXCopyFilesBuildPhase.new(app_proj)
+  embed.name = 'Embed Frameworks'
+  app_proj.objects << embed
+end
 embed.dst_subfolder_spec = '10'
-embed.add_file_reference(kit.product_reference, true)
+embed.dst_path = ''
+unless app.build_phases.include?(embed)
+  app.attributes['buildPhases'] ||= []
+  app.attributes['buildPhases'] << embed.uuid
+end
+unless embed.files.any? { |bf| bf.file_ref == kit.product_reference }
+  embed.add_file_reference(kit.product_reference, true)
+end
 embed.files.each do |bf|
   bf.settings = { 'ATTRIBUTES' => ['CodeSignOnCopy', 'RemoveHeadersOnCopy'] } if bf.file_ref == kit.product_reference
 end
+
 app_proj.save
+puts "Trio build phases: #{app.build_phases.map { |p| p.display_name }.join(', ')}"
+puts "Embed Frameworks files: #{embed.files.map { |f| f.file_ref && f.file_ref.path }.join(', ')}"
 puts 'EquilKit.framework linked+embedded into Trio'
