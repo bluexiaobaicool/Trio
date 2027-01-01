@@ -1,0 +1,40 @@
+name: Build Trio Ottai
+on:
+  workflow_dispatch:
+  push:
+    branches: [ottai]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Xcode
+        run: xcodebuild -version
+
+      - name: Build
+        run: |
+          xcodebuild -workspace Trio.xcworkspace -scheme Trio \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package ipa
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          echo "app=$APP"
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry Trio-ottai.ipa Payload
+          ls -lh Trio-ottai.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trio-ottai-ipa
+          path: Trio-ottai.ipa
