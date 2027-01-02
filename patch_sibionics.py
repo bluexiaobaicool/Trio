@@ -26,6 +26,7 @@ QUALIFY = [
     ("SibionicsKit/SibionicsKit/SibionicsLogger.swift",
      re.compile(r"(?<![\w.])Logger\(subsystem:"),
      "os.Logger(subsystem:"),
+]
 
 missing = [r for r in ROOTS if not os.path.isdir(r)]
 if missing:
