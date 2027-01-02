@@ -19,6 +19,14 @@ ROOTS = [
 
 STRIP = re.compile(r"^[ \t]*import[ \t]+(?:SibionicsKit|SibionicsKitUI)[ \t]*\r?\n", re.MULTILINE)
 
+# Trio links another kit that defines its own `Logger` type in the app module, so the
+# unqualified `Logger(...)` in the SiBionics sources resolves to that and fails to build.
+# Pin it to the os module explicitly.
+QUALIFY = [
+    ("SibionicsKit/SibionicsKit/SibionicsLogger.swift",
+     re.compile(r"(?<![\w.])Logger\(subsystem:"),
+     "os.Logger(subsystem:"),
+
 missing = [r for r in ROOTS if not os.path.isdir(r)]
 if missing:
     print("FATAL: submodule not checked out: %s" % ", ".join(missing), file=sys.stderr)
@@ -41,3 +49,15 @@ for root in ROOTS:
                 print("  stripped cross-module import: %s" % path)
 
 print("patch_sibionics: %d file(s) rewritten" % touched)
+
+for rel, pattern, replacement in QUALIFY:
+    if not os.path.isfile(rel):
+        print("WARN: %s missing" % rel, file=sys.stderr)
+        continue
+    with open(rel, encoding="utf-8") as handle:
+        original = handle.read()
+    patched = pattern.sub(replacement, original)
+    if patched != original:
+        with open(rel, "w", encoding="utf-8") as handle:
+            handle.write(patched)
+        print("  qualified os.Logger in %s" % rel)
