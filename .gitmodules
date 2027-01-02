@@ -69,3 +69,7 @@
 	path = EquilKit
 	url = https://github.com/bluexiaobaicool/EquilKit-For-Trio-Interesting-project-.git
 	branch = master
+[submodule "SibionicsKit"]
+	path = SibionicsKit
+	url = https://github.com/bluexiaobaicool/SibionicsKit
+	branch = main

@@ -17,6 +17,12 @@ workflows:
         script: |
           gem list xcodeproj -i >/dev/null 2>&1 || gem install xcodeproj --no-document
           ruby wire_equil.rb
+      - name: Patch SibionicsKit
+        script: |
+          python3 patch_sibionics.py
+      - name: Wire SibionicsKit
+        script: |
+          ruby wire_sibionics.rb
       - name: Show Xcode
         script: xcodebuild -version
       - name: Build

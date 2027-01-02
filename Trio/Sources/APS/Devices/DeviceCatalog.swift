@@ -49,6 +49,7 @@ enum DeviceManufacturer: CaseIterable {
     case microtech
     case roche
     case senseonics
+    case sibionics
     case sooil
     case syai
     case tandem
@@ -66,6 +67,7 @@ enum DeviceManufacturer: CaseIterable {
         case .microtech: return "MicroTech"
         case .roche: return "Roche"
         case .senseonics: return "Senseonics"
+        case .sibionics: return "硅基"
         case .sooil: return "SOOIL"
         case .syai: return "欧态"
         case .tandem: return "Tandem"
@@ -404,6 +406,12 @@ extension DeviceCatalog {
             manufacturer: .syai,
             name: "欧态 M8",
             icon: .uiBundle(identifier: "org.loopkit.SyaiKitUI", asset: "sensor")
+        ),
+
+        CGMCatalogEntry(
+            .managed(SibionicsCGMManager.self, id: "SibionicsKit"),
+            manufacturer: .sibionics,
+            name: "硅基轻享"
         ),
 
         CGMCatalogEntry(.native(.nightscout), manufacturer: .otherSources, icon: .trio(asset: "owl")),
