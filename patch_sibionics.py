@@ -62,3 +62,21 @@ for rel, pattern, replacement in QUALIFY:
         with open(rel, "w", encoding="utf-8") as handle:
             handle.write(patched)
         print("  qualified os.Logger in %s" % rel)
+
+# Trio raises a non-cancellable "Hey Trioneer, watch out! / I'm a Tester" alert on every launch
+# when the build did not come from `main`. This fork always builds from `sibionics-v5`, so the
+# popup would greet the user each time. Flip the upstream compile-time escape hatch so
+# alertIfNeeded() returns immediately.
+DEV_BRANCH_ALERTER = "Trio/Sources/Services/DevelopmentBranchAlerter/DevelopmentBranchAlerter.swift"
+if os.path.isfile(DEV_BRANCH_ALERTER):
+    with open(DEV_BRANCH_ALERTER, encoding="utf-8") as handle:
+        original = handle.read()
+    patched = original.replace("#if DEV_BRANCH_WARNING_DISABLED", "#if true")
+    if patched != original:
+        with open(DEV_BRANCH_ALERTER, "w", encoding="utf-8") as handle:
+            handle.write(patched)
+        print("  disabled non-main-branch startup warning")
+    else:
+        print("WARN: warning gate not found in %s" % DEV_BRANCH_ALERTER, file=sys.stderr)
+else:
+    print("WARN: %s missing" % DEV_BRANCH_ALERTER, file=sys.stderr)
