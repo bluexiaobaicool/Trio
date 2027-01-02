@@ -1,0 +1,43 @@
+name: relay-ipa
+
+# Fetches an unsigned ipa that Codemagic produced and republishes it as a GitHub
+# release asset. Needed because the Codemagic artifact link redirects to
+# storage.googleapis.com, which is unreachable from this network.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Codemagic artifact URL
+        required: true
+      token:
+        description: Codemagic API token
+        required: true
+      tag:
+        description: Release tag to publish under
+        required: false
+        default: ipa-relay
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch artifact
+        run: |
+          echo "::add-mask::${{ inputs.token }}"
+          curl -sL --retry 3 --retry-delay 5 \
+            -H "x-auth-token: ${{ inputs.token }}" \
+            -o Trio-relay.ipa --max-time 1500 "${{ inputs.url }}"
+          ls -lh Trio-relay.ipa
+          test "$(stat -c%s Trio-relay.ipa)" -gt 100000000
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || \
+            gh release create "${{ inputs.tag }}" --title "Trio ipa relay" --notes "unsigned ipa relayed from Codemagic"
+          gh release upload "${{ inputs.tag }}" Trio-relay.ipa --clobber
