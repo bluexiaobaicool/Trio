@@ -37,7 +37,27 @@ jobs:
       - name: Publish release asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
         run: |
-          gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || \
-            gh release create "${{ inputs.tag }}" --title "Trio ipa relay" --notes "unsigned ipa relayed from Codemagic"
-          gh release upload "${{ inputs.tag }}" Trio-relay.ipa --clobber
+          repo="${GITHUB_REPOSITORY}"
+          # create-or-get the release, then upload over the REST API (no git checkout here)
+          payload=$(printf '{"tag_name":"%s","target_commitish":"%s","name":"Trio ipa %s","body":"unsigned ipa relayed from Codemagic"}' "$TAG" "$GITHUB_SHA" "$TAG")
+          resp=$(curl -s -X POST \
+            -H "Authorization: token $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -d "$payload" \
+            "https://api.github.com/repos/$repo/releases")
+          id=$(printf '%s' "$resp" | grep -o '"id": *[0-9]*' | head -1 | grep -o '[0-9]*')
+          if [ -z "$id" ]; then
+            id=$(curl -s -H "Authorization: token $GH_TOKEN" \
+              "https://api.github.com/repos/$repo/releases/tags/$TAG" \
+              | grep -o '"id": *[0-9]*' | head -1 | grep -o '[0-9]*')
+          fi
+          test -n "$id"
+          echo "release id=$id"
+          curl -s --fail -X POST \
+            -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary @Trio-relay.ipa \
+            "https://uploads.github.com/repos/$repo/releases/$id/assets?name=Trio-v5-unsigned.ipa"
+          echo "uploaded"
